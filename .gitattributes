@@ -1,0 +1,2 @@
+# 外部のライブラリ（SheetJS）は GitHub の言語の集計に含めない
+event-pos/vendor/** linguist-vendored

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="content-type" charset="UTF-8">
+    <title>プログラミング学習ドローン</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" type="text/css" href="style.css">
+  </head>
+  <body style="background-color:greenyellow;"></body>
+  <body>
+    <div id="btn_msg" style="visibility:hidden;">送信OK</div>
+    <br>
+    <font size="5"></font>
+    <input type="button" id="fl" value="左前" onClick="bt(2)" style="font-size:40px;">
+    <input type="button" id="fo" value="前" onClick="bt(3)" style="font-size:40px;">
+    <input type="button" id="fr" value="右前" onClick="bt(1)" style="font-size:40px;">
+    <input type="button" id="bl" value="左後" onClick="bt(6)" style="font-size:40px;">
+    <input type="button" id="ba" value="後" onClick="bt(4)" style="font-size:40px;">
+    <input type="button" id="br" value="右後" onClick="bt(5)" style="font-size:40px;">
+    <input type="button" id="2l" value="2回ループ" onClick="bt(10)" style="font-size:40px;">
+    <input type="button" id="3l" value="3回ループ" onClick="bt(12)" style="font-size:40px;">
+    <input type="button" id="el" value="ループ終了" onClick="bt(11)" style="font-size:40px;">
+    <input type="button" id="de" value="削除" onClick="bt(7)" style="font-size:40px;">
+    <input type="button" id="ok" value="実行" onClick="bt(8)" style="font-size:40px;">
+    <input type='button' id='te' value='緊急停止' onClick="bt(9)"style="font-size:40px;">
+    <input type="button" id="ck" value="検証" onClick="bt(13)" style="font-size:40px;">
+    <input type="button" id="oc" value="すべて削除" onClick="bt(14);window.location.reload();" style="font-size:40px;">
+    <input type="button" onclick="btn_do_on()" id="btn_led_on">ON</button>
+    <p id="box1"> </p>
+    <p id="box2"> </p>
+    <p id="box3"> </p>
+    <p id="box4"> </p>
+    <p id="box5"> </p>
+    <p id="box6"> </p>
+    <p id="box7"> </p>
+    <p id="box8"> </p>
+    <p id="box9"> </p> 
+    <p id="box10"> </p> 
+    <p id="box11">判定</p> 
+  </body>
+  <style>
+    input {
+      width: 6.2em;
+      height: 2em;
+      background-color:#00bfff;
+    }
+    p {
+      width: 6em;
+      height:1.6em;
+      background-color:#ffc0bc;
+    }
+    h1 {
+       width: 10em;
+       font-size: 80px;
+       background-color:#ffff00;
+    }
+  </style>
+  <script type="text/javascript">
+    document.getElementById("ok").disabled = true;
+    document.getElementById("el").disabled = true;
+    var bxx = ['box1','box2','box3','box4','box5','box6','box7','box8','box9','box10','box11']
+    var txt = ['fr','fl','fo','ba','br','bl','de','te','2l','el','3l','ck','ok']
+    var send = new Array(10);//そのままのプログラム
+    var loopshita = new Array(7);//ループ下
+    var loopkaisu = new Array(8);//どこからどこがループか
+    var loopnakami = new Array(8);
+    var num = 0;
+    var na = 0;
+    var loop = 1;
+    var loop1 = 1;
+    var loopkai = 0;//ループはじめ
+    var loopkai1 = 0;//ループ終端
+    var nu =0;
+    var numm = 0;
+    var numm2 = 0;
+    var numm3 = 0;
+    var numm4 = 0;
+    var numm5 = 0;
+    var numm6 = 0;
+    var numm7 = 0;
+    var numm8 = 0;
+    var numm9 = 0;
+    var numm10 = 0;
+    var numm11 = 0;
+    var numm12 = 0;
+    var numm13 = 0;
+    var numm14 = 0;
+    var numm15 = 0;
+    var numm20 = 0;
+    var loopnaka = 0;//ループ中の個数
+    var kaz = 0;
+    var doko = 0;
+    var doko1= 0;
+    var doko1kaz = 0;
+    var loopue = new Array(7);
+    var numm5kaz = 0;
+    var loopueloopnakami = new Array(8);
+    var loopnakamiloopshita = new Array(8);
+    var send2 = new Array(16);
+    var send3 = new Array(16);
+    var send4 = new Array(16);
+    var nana=0;
+    var nanana=0;
+    var suuji=0;
+    function bt(t){
+     //send_status(t);
+     if ( t == 1 ){
+      moji = "右前"
+     }
+     if ( t == 2 ){
+        moji = "左前" 
+     }
+     if ( t == 3 ){
+        moji = "前"
+     }
+     if ( t == 4 ){
+        moji = "後"
+     }
+     if ( t == 5 ){
+        moji = "右後"
+     }
+     if ( t == 6 ){
+        moji = "左後"
+     }
+     if ( t == 7 ){
+        moji = "&thinsp;"
+        if (num > 0) {
+         num = num - 1;
+         }
+      }
+     if ( t == 8 ){
+        nu=3
+        while(na<13){
+         tx = txt[na]
+         document.getElementById(tx).disabled = true;
+         na=na+1;
+        }
+        document.getElementById("te").disabled = false;
+        moji = "実行します"
+        while(numm<num){
+         b = bxx[numm];
+         send[numm] = document.getElementById(b).innerHTML;
+         if(send[numm]=="2回ループ"){
+          loopkai=numm+1;
+         }
+         else if(send[numm]=="ループ終了"){
+          loopkai1=numm+1;
+         }
+         numm = numm + 1;
+        }
+        loopnaka=loopkai1-loopkai-1;
+        while(kaz < loopnaka){
+          loopkaisu[kaz]=loopkai+kaz+1;
+          kaz=kaz+1;
+        }
+        doko = loopkai1;
+        while(numm2<numm6-loopkai1){
+          loopshita[numm2]=send[doko];
+          doko=doko+1;
+          numm2=numm2+1;
+        }
+        doko1= loopkai;
+        doko1kaz = loopkai1-loopkai-1;
+        while(numm3<doko1kaz){
+          loopnakami[numm3]=send[doko1];
+          doko1=doko1+1;
+          numm3=numm3+1;
+        }
+        while(numm4<loopkai-1){
+          loopue[numm4]=send[numm4];
+          numm4=numm4+1;
+        }
+        while(numm7<loopkai-1+doko1kaz){
+          if(numm7<loopkai-1){
+            loopueloopnakami[numm7]=loopue[numm10];
+            numm10=numm10+1;
+          }
+          else{
+            loopueloopnakami[numm7]=loopnakami[numm11];
+            numm11=numm11+1;
+          }
+          numm7=numm7+1;
+        }
+        while(numm8<doko1kaz+numm6-loopkai1){
+          if(numm8<doko1kaz){
+            loopnakamiloopshita[numm8]=loopnakami[numm12];
+            numm12=numm12+1;
+          }
+          else{
+            loopnakamiloopshita[numm8]=loopshita[numm13];
+            numm13=numm13+1;
+          }
+          numm8=numm8+1;
+        }
+        while(numm9<numm7+numm8){
+          if(numm6<10&&nana==0){
+             while(numm20 < numm6){
+              send2[numm20]=send[numm20];
+              numm20=numm20+1;
+             }
+            break;
+          }
+          if(numm9<numm7){
+            send2[numm9]=loopueloopnakami[numm14];
+            numm14=numm14+1;
+          }
+          else{
+            send2[numm9]=loopnakamiloopshita[numm15];
+            numm15=numm15+1;
+          }
+          numm9=numm9+1;
+        }
+        nanana=1;
+        //loopueloopnakami = loopue.concat(loopnakami);
+        //loopnakamiloopshita = loopnakami.concat(loopshita);
+        //send2 = loopueloopnakami.concat(loopnakamiloopshita);
+       
+        console.log(loopkaisu);
+        console.log(loopnaka);
+        console.log(send);
+        console.log(loopkai);
+        console.log(loopkai1);
+        console.log(loopshita);
+        console.log(doko1);
+        console.log(loopnakami);
+        console.log(loopue);
+        console.log(loopnakamiloopshita);
+        console.log(loopueloopnakami);
+        console.log(send);
+        console.log(send2);
+     }
+     if ( t == 9 ){
+        moji = "&thinsp;"
+        send_status(9);
+     }
+     if ( t == 10 ){
+        moji = "2回ループ"
+        loop = loop+1;
+        document.getElementById("el").disabled = false;
+        document.getElementById("2l").disabled = true;
+        document.getElementById("3l").disabled = true;
+        nana=1
+     }
+     if ( t == 11 ){
+        moji = "ループ終了"
+        if(num<10){
+         loop1 = loop1+1;
+         document.getElementById("el").disabled = true;
+         document.getElementById("2l").disabled = false;
+         document.getElementById("3l").disabled = false;
+        }
+     }
+     if ( t == 12 ){
+        moji = "3回ループ"
+        loop = loop+1;
+        document.getElementById("el").disabled = false;
+        document.getElementById("2l").disabled = true;
+        document.getElementById("3l").disabled = true;
+     }
+     if ( t == 13 ){
+        while(na<12){
+         tx = txt[na]
+         document.getElementById(tx).disabled = true;
+         na=na+1;
+        }
+        if(loop!==loop1){
+          nu=1;
+          moji = "実行できません"
+        }
+        else if(num==0){
+          nu=1;
+          moji = "入力してね"
+        }
+        else {
+          nu=2;
+          moji = "実行できます"
+        }
+     }
+     if ( t == 14){
+        moji = "&thinsp;"
+        send_status(14);
+     }
+     if (num<10||nu==1||nu==2||nu==3){
+      if (nu==2){
+       num=10;
+       document.getElementById("ok").disabled = false;
+      }
+      else if(nu==1){
+       num=10;
+      }
+      bx = bxx[num];
+      document.getElementById(bx).innerHTML = moji
+      if ( t == 7){ 
+      }
+      else if ( t == 8){ 
+      }
+      else if ( t == 9){ 
+      }
+      else if ( t == 14){ 
+      }
+      else{
+       if (num < 10) {
+        num = num + 1;
+        numm6 = numm6 + 1;
+        }
+       else{
+       }
+       }
+      }
+     }
+
+  /*if(nanana==1){
+   while(numm5<=30){
+    var str_status = "";
+    str_status[numm5] = send2[numm5];
+   }
+  }*/
+    function btn_do_on(){
+      while(numm5<=30){
+       if(send2[numm5]=="右前"){
+        suuji=1;
+        send_status(1);
+       }
+       else if(send2[numm5]=="左前"){
+        suuji=2;
+        send_status(2);
+       }
+       else if(send2[numm5]=="前"){
+        suuji=3;
+        send_status(3);
+       }
+       else if(send2[numm5]=="後"){
+        suuji=4;
+        send_status(4);
+       }
+       else if(send2[numm5]=="右後"){
+        suuji=5;
+        send_status(5);
+       }
+       else if(send2[numm5]=="左後"){
+        suuji=6;
+        send_status(6);
+       }
+       send4[numm5] = suuji;
+       numm5=numm5+1
+       }
+      //send_status(1);
+    }   
+    // json返り値のテンプレート
+    var json_temp = {
+      LED_STATUS: 0
+    }
+
+    // 送信ステータス表示
+    function btn_msg_display(msg_txt, txt_color){
+      var id_btn_msg = document.getElementById("btn_msg")
+      id_btn_msg.style.color = txt_color;
+      id_btn_msg.textContent = msg_txt;
+      id_btn_msg.style.visibility ="visible";
+    }
+
+    // タイムスタンプ文字列の作成
+    function get_time_stamp() {
+      var now_time = new Date();
+      var now_date = ('000' + now_time.getFullYear()).slice(-4) + '-' + ('0' + (now_time.getMonth() + 1)).slice(-2) + '-' + ('0' + now_time.getDate()).slice(-2);
+      var now_time_val = ('0' + now_time.getHours()).slice(-2) + ':' + ('0' + now_time.getMinutes()).slice(-2) + ':' + ('0' + now_time.getSeconds()).slice(-2);
+      var time_stamp = now_date + "　" + now_time_val + "　";
+      return time_stamp;
+    }
+
+    // LEDの状態変更リクエストの送信
+    function send_status(send_status){
+      var str_status = 0;
+      if(send_status == 1){
+        //str_status = send2;
+        str_status = "右前";
+        console.log("1だよ");
+      }
+      else if(send_status == 2){
+        str_status = "左前";
+        console.log("2だよ");
+      }
+      else if(send_status == 3){
+        str_status = "前";
+        console.log("3だよ");
+      }
+      else if(send_status == 4){
+        str_status = "後";
+        console.log("4だよ");
+      }
+      else if(send_status == 5){
+        str_status = "右後";
+        console.log("5だよ");
+      }
+      else if(send_status == 6){
+        str_status = "左後";
+        console.log("6だよ");
+      }
+      else if(send_status == 7){
+        str_status = "削除";
+      }
+      else if(send_status == 8){
+        str_status = "実行";
+      }
+      else if(send_status == 9){
+        str_status = "緊急停止";
+      }
+      else if(send_status == 10){
+        str_status = "2回ループ";
+      }
+      else if(send_status == 11){
+        str_status = "３回ループ";
+      }
+      else if(send_status == 12){
+        str_status = "ループ終了";
+      }
+      else if(send_status == 14){
+        str_status = "全て削除";
+      }
+      // JSONデータの作成
+     var send_json = json_temp;
+      send_json.LED_STATUS = send_status;
+      send_json = JSON.stringify(send_json);
+
+      // リクエストを送信
+     var xhr = new XMLHttpRequest()
+      xhr.open("POST", "/post_test", true)
+      xhr.setRequestHeader("Content-Type", "application/json")
+      xhr.timeout = 5000; // タイムアウト設定(ms)
+      xhr.onload = () => {
+        btn_msg_display(get_time_stamp() + str_status + "　送信　OK", "#00aa00");
+      };
+      xhr.onerror = () => {
+        btn_msg_display(get_time_stamp() + str_status + "　送信　NG", "#ff0000");
+      };
+      xhr.ontimeout = () => {
+        btn_msg_display(get_time_stamp() + str_status + "　送信　タイムアウト", "#ff0000");
+      };
+      xhr.send(send_json)
+    }
+
+  </script>
+</html>

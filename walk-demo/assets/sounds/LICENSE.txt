@@ -1,0 +1,61 @@
+効果音・BGM の入手元とライセンス
+================================
+
+■ Kenney（https://kenney.nl） ライセンス：CC0 1.0（クレジット不要）
+  Impact Sounds   https://kenney.nl/assets/impact-sounds
+    step_0〜4.ogg          <- footstep_concrete_000〜004.ogg
+    land.ogg               <- impactSoft_heavy_000.ogg
+    hit_punch_0〜2.ogg     <- impactPunch_medium_000〜002.ogg
+    hit_punch_heavy_0〜2.ogg <- impactPunch_heavy_000〜002.ogg
+    hit_sword_0〜2.ogg     <- impactWood_heavy_000〜002.ogg
+    hit_bullet_0〜2.ogg    <- impactWood_light_000〜002.ogg
+    hit_wind_0〜2.ogg      <- impactSoft_medium_000〜002.ogg
+    dummy_down.ogg         <- impactWood_heavy_003.ogg
+    guard.ogg              <- impactPlate_light_000.ogg
+    bell_round.ogg         <- impactBell_heavy_000.ogg
+    bell_ko.ogg            <- impactBell_heavy_002.ogg
+  RPG Audio       https://kenney.nl/assets/rpg-audio
+    jump.ogg <- cloth2.ogg / swing_punch.ogg <- cloth1.ogg / swing_sword.ogg <- knifeSlice.ogg
+    sword_draw.ogg <- drawKnife1.ogg / reload_start.ogg <- metalLatch.ogg / reload_end.ogg <- metalClick.ogg
+    dummy_up.ogg <- creak1.ogg
+  Sci-fi Sounds   https://kenney.nl/assets/sci-fi-sounds
+    magic_circle.ogg <- forceField_000.ogg / spell_cast.ogg <- laserLarge_000.ogg
+  Interface Sounds https://kenney.nl/assets/interface-sounds
+    ui_switch.ogg <- switch_002.ogg / ui_toggle.ogg <- toggle_001.ogg / ui_error.ogg <- error_004.ogg
+
+■ pistol_shot.wav
+  元：「Gunshot Sounds」（OpenGameArt 投稿者 Tabasco）の cz.wav
+      https://opengameart.org/content/gunshot-sounds
+  ライセンス：配布ページでは CC0 となっているが、同梱の文書には
+      「Copyright (c) 2009 Vincent Sevedge / Creative Commons Attribution 3.0 Unported」とある。
+      念のため CC-BY 3.0 として扱い、作者 Vincent Sevedge をクレジットする。
+      https://creativecommons.org/licenses/by/3.0/
+  変更：1発目（0.25〜0.95秒）を切り出し、モノラルにして音量をそろえ、最後をフェードアウトした
+
+■ tornado_loop.ogg
+  元：「wind whoosh loop」（OpenGameArt 投稿者 SketchMan3） https://opengameart.org/content/wind-whoosh-loop
+  ライセンス：CC0 1.0
+
+■ dance_bgm.ogg
+  元：「Upbeat short Music Loop」（OpenGameArt 投稿者 BenjaTheMaker） https://opengameart.org/node/54530
+  ライセンス：CC0 1.0（使ったら知らせてほしい、とのこと。任意）
+
+■ dance_bgm_yokobounce.ogg（いま踊りの BGM に使っている曲）
+  元：ユーザーが用意した動画「新時代の横バウンス…#fyp.mp4」の音声（D:\ダウンロード）
+  変更：ffmpeg で音声だけを取り出し OGG に変換、つなぎ目が鳴らないよう始めと終わりを 0.05 秒フェード
+  ライセンス：未確認。SNS の動画の音声は他人の曲である可能性が高いので、自分で楽しむ範囲で使い、
+              配布・公開するときは config.DANCE_BGM を "dance_bgm.ogg"（CC0）などに戻すこと
+
+■ dance_bgm_produce0.ogg（いま踊りの BGM に使っている曲）
+  元：ユーザーが用意した動画 Produce_0.mp4 の音声（横揺れダンス dance_sway.glb の元になった動画。9.0 秒）
+  変更：ffmpeg で音声だけを取り出し OGG に変換、つなぎ目が鳴らないよう始めと終わりを 0.02 秒フェード
+  ライセンス：未確認。他人の曲である可能性があるので、自分で楽しむ範囲で使い、
+              配布・公開するときは config.DANCE_BGM を "dance_bgm.ogg"（CC0）に戻すこと
+
+■ ougi_*.ogg（奥義の効果音：太鼓・刀・風切り・判など）
+  このデモのために tools/make_sfx.py で合成した音（素材は使っていない）。
+  ougi_start / ougi_whoosh / ougi_hit_0〜2 / ougi_slash / ougi_prompt / ougi_good / ougi_final / ougi_seal / ougi_fail
+
+■ menu_bgm.ogg（戦っていないときの BGM）
+  元：「宮武調」（_aw、Suno で作成）。使う人が用意した曲を ogg に変換したもの。
+  ライセンスは作った人・Suno の利用規約に従う。このデモを配る前に、配ってよいか確かめること。

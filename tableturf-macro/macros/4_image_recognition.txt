@@ -1,0 +1,208 @@
+//Stage
+Loop(){
+  ImgCmp(2023-08-03_01-14-17-331747, 0, 0.8)
+  {
+   Press(A,0.10, 0.02)
+   Break
+
+   Not{
+        Continue
+    }
+  }
+}
+//Dekki
+Loop(){
+  ImgCmp(2023-08-02_23-11-22-764348, 0, 0.8)
+  {
+   Press(A,0.10, 0.02)
+   Break
+
+   Not{
+        Continue
+    }
+  }
+}
+//card
+Loop(){
+  ImgCmp(2023-08-03_01-14-38-720558, 0, 0.8)
+  {
+   Press(A,0.10, 0.02)
+   Break
+
+   Not{
+        Continue
+    }
+  }
+}
+//12
+Loop(){
+  ImgCmp(2023-07-30_22-57-36-830615, 0, 0.8)
+  {
+   Wait(1)
+   Press(A, 0.10, 0.02)
+   Press(LEFT, 0.03, 0.02)
+   Press(LEFT_L, 0.03, 0.02)
+   Press(LEFT, 0.03, 0.02)
+   Press(LEFT_L, 0.03, 0.02)
+   Press(DOWN, 0.03, 0.02)
+   Press(DOWN_L, 0.03, 0.02)
+   Press(A, 0.10)
+   Break
+
+   Not{
+        Continue
+    }
+  }
+}
+//11
+Loop(){
+  ImgCmp(2023-08-02_22-39-43-877944, 0, 0.8) 
+   {
+    Wait(1)
+    Press(A, 0.10, 0.02)
+    Press(LEFT, 0.03, 0.02)
+    Press(LEFT_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(A, 0.10)
+    Break
+
+    Not{
+        Continue
+    }
+   } 
+}
+//10
+Loop(){
+  ImgCmp(2023-08-02_22-40-07-210915, 0, 0.8) 
+   {
+    Wait(1)
+    Press(A, 0.10, 0.02)
+    Press(LEFT, 0.03, 0.02)
+    Press(LEFT_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(A, 0.10)
+    Break
+
+    Not{
+        Continue
+    }
+   } 
+} 
+//9
+Loop(){
+  ImgCmp(2023-08-02_22-40-35-592876, 0, 0.8) 
+   {
+   Wait(1)
+    Press(A, 0.10, 0.02)
+    Press(LEFT, 0.03, 0.02)
+    Press(LEFT_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(A, 0.10)
+    Break
+
+    Not{
+        Continue
+    }
+  }  
+}    
+//8
+Loop(){
+  ImgCmp(2023-08-02_22-41-08-958637, 0, 0.8) 
+   {
+   Wait(1)
+    Press(A, 0.10, 0.02)
+    Press(LEFT, 0.03, 0.02)
+    Press(LEFT_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(A, 0.10)
+    Break
+
+    Not{
+        Continue
+    }
+   }
+}
+//7
+Loop(){    
+  ImgCmp(2023-08-02_22-41-15-347626, 0, 0.8) 
+   {
+   Wait(1)
+    Press(A, 0.10, 0.02)
+    Press(Y, 0.10, 0.02)
+    Press(LEFT, 0.03, 0.02)
+    Press(LEFT_L, 0.03, 0.02)
+    Press(LEFT, 0.03, 0.01)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(UP, 0.03, 0.02)
+    Press(UP_L, 0.03, 0.02)
+    Press(A, 0.10)
+    Press(DOWN, 0.10, 0.10)
+    Press(A, 0.10)
+    Press(DOWN, 0.10, 0.10)
+    Press(A, 0.10)
+    Break
+
+    Not{
+        Continue
+    }
+    }
+}
+//tuddukeru
+Loop(){
+  ImgCmp(2023-08-03_01-18-00-880027, 0, 0.8)
+  {
+   Wait(1)
+   Press(A,0.10, 0.02)
+   Break
+
+   Not{
+        Continue
+    }
+  }
+}

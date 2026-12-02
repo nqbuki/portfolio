@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知育ドローン フローチャート デモ</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #f0f4f8; --panel: #ffffff; --text: #222; --muted: #666; --line: #333;
+      --move: #00bfff; --loop: #ff6b6b; --end: #4caf50; --if: #ffb300; --action: #6a1b9a;
+      --board: #111; --cell-off: #2a2a2a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) { --bg: #15181c; --panel: #1f242a; --text: #eee; --muted: #aaa; --line: #ccc; }
+    }
+    :root[data-theme="dark"] { --bg: #15181c; --panel: #1f242a; --text: #eee; --muted: #aaa; --line: #ccc; }
+    * { box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif; margin: 0; padding: 16px; }
+    header { max-width: 980px; margin: 0 auto 12px; }
+    header h1 { font-size: 22px; margin: 0 0 6px; }
+    header p { margin: 4px 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .layout { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .board-panel { order: -1; } }
+    .panel { background: var(--panel); border-radius: 10px; padding: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .button-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    button { padding: 10px 6px; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
+    button:disabled { background: #bbb !important; cursor: not-allowed; }
+    .move-btn { background: var(--move); } .loop-btn { background: var(--loop); } .end-btn { background: var(--end); }
+    .if-btn { background: var(--if); } .action-btn { background: var(--action); }
+    h3 { font-size: 17px; margin: 16px 0 6px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .command-container { display: flex; flex-direction: column; align-items: center; min-height: 40px; }
+    .command-box { padding: 8px 18px; margin: 8px 0; border: 2px solid var(--line); border-radius: 8px; background: #e6f3ff; color: #222; font-size: 16px; font-weight: bold; position: relative; }
+    .command-box:not(:last-child)::after { content: "↓"; position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); font-size: 18px; color: var(--line); }
+    .command-box.loop { background: #ffd1dc; border-color: #b3003b; }
+    .command-box.end { background: #d1ffd1; border-color: #008000; }
+    .command-box.if { background: #ffeb99; border-color: #cc9900; }
+    .command-box.msg { background: #fff; border-style: dashed; }
+    .command-box.now { outline: 4px solid #ff00ff; }
+    #btn_msg { font-size: 14px; min-height: 22px; margin-bottom: 10px; }
+    .board { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; background: var(--board); padding: 10px; border-radius: 10px; aspect-ratio: 1; }
+    .cell { border-radius: 50%; background: var(--cell-off); }
+    .cell.start { background: #00c853; box-shadow: 0 0 10px #00c853; }
+    .cell.goal { background: #ff1744; box-shadow: 0 0 10px #ff1744; }
+    .cell.me { background: #d500f9; box-shadow: 0 0 12px #d500f9; }
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; margin: 10px 0 4px; color: var(--muted); }
+    .legend span::before { content: "●"; margin-right: 3px; }
+    .l-start::before { color: #00c853; } .l-goal::before { color: #ff1744; } .l-me::before { color: #d500f9; }
+    #log { font-family: Consolas, monospace; font-size: 12px; background: #000; color: #9f9; border-radius: 8px; padding: 8px; height: 150px; overflow-y: auto; white-space: pre-wrap; }
+    .hint { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>知育ドローン：フローチャートで命令を組み立てるデモ</h1>
+    <p>スマホで操作する画面（2025年版）を、本体がなくてもブラウザで試せるようにしたデモです。右の 8×8 の LED 盤面は、ESP32 のプログラムと同じルールで動きを再現しています。</p>
+    <p><b>遊び方：</b>「生成」でスタート（緑）とゴール（赤）を置く → 命令ボタンを並べる → 「検証」→「展開」→「送信」→「実行」。紫の光がゴールに着いたら成功です。</p>
+  </header>
+
+  <div class="layout">
+    <div class="panel">
+      <div id="btn_msg"></div>
+      <div class="button-grid">
+        <button onclick="addCommand('前')" class="move-btn">前</button>
+        <button onclick="addCommand('右')" class="move-btn">右</button>
+        <button onclick="addCommand('左')" class="move-btn">左</button>
+        <button onclick="addCommand('後')" class="move-btn">後</button>
+        <button onclick="addCommand('2回ループ')" id="2l" class="loop-btn">2回ループ</button>
+        <button onclick="addCommand('3回ループ')" id="3l" class="loop-btn">3回ループ</button>
+        <button onclick="addCommand('ループ終了')" id="el" class="end-btn">ループ終了</button>
+        <button onclick="addCommand('if ゴールなら停止')" id="if_goal" class="if-btn">if ゴール<br>なら停止</button>
+        <button onclick="deleteLastCommand()" id="de" class="action-btn">削除</button>
+        <button onclick="verify()" id="ck" class="action-btn">検証</button>
+        <button onclick="run()" id="ok" class="action-btn" disabled>展開</button>
+        <button onclick="btn_do_on()" id="del" class="action-btn" disabled>送信</button>
+        <button onclick="execute()" id="jik" class="action-btn" disabled>実行</button>
+        <button onclick="clearAll()" id="oc" class="action-btn">すべて削除</button>
+        <button onclick="sendStatus(9)" id="te" class="action-btn">緊急停止</button>
+        <button onclick="generate()" id="sei" class="action-btn">生成</button>
+      </div>
+      <div class="cols">
+        <div><h3>入力コマンド</h3><div id="cmds" class="command-container"></div></div>
+        <div><h3>展開結果</h3><div id="result" class="command-container"></div></div>
+      </div>
+    </div>
+
+    <div class="panel board-panel">
+      <div class="board" id="board"></div>
+      <div class="legend"><span class="l-start">スタート</span><span class="l-goal">ゴール</span><span class="l-me">現在地</span></div>
+      <h3>ESP32 のシリアル出力（再現）</h3>
+      <div id="log"></div>
+      <p class="hint">「前」は上へ、「後」は下へ進みます。端では壁にぶつかってその場にとどまります。</p>
+    </div>
+  </div>
+
+  <script>
+    /* ===== ここから：2025年版の操作画面の処理（元のコードとほぼ同じ） ===== */
+    let commands = [];
+    let loopCount = 0;
+    let loopEndCount = 0;
+    let isVerified = false;
+    let isRun = false;
+    let isSent = false;
+
+    function addCommand(cmd) {
+      if (running) return;
+      commands.push(cmd);
+      if (cmd.match(/^\d+回ループ$/)) {
+        loopCount++;
+        document.getElementById("el").disabled = false;
+        document.getElementById("2l").disabled = true;
+        document.getElementById("3l").disabled = true;
+      } else if (cmd === "ループ終了") {
+        loopEndCount++;
+        if (loopCount === loopEndCount) {
+          document.getElementById("el").disabled = true;
+          document.getElementById("2l").disabled = false;
+          document.getElementById("3l").disabled = false;
+        }
+      }
+      isVerified = isRun = isSent = false;
+      displayCommands(commands, "cmds");
+      updateButtonStates();
+    }
+
+    function deleteLastCommand() {
+      if (commands.length > 0) {
+        const lastCmd = commands.pop();
+        if (lastCmd.match(/^\d+回ループ$/)) loopCount--;
+        else if (lastCmd === "ループ終了") loopEndCount--;
+        document.getElementById("el").disabled = loopCount === loopEndCount;
+        document.getElementById("2l").disabled = loopCount > loopEndCount;
+        document.getElementById("3l").disabled = loopCount > loopEndCount;
+        isVerified = isRun = isSent = false;
+        displayCommands(commands, "cmds");
+        updateButtonStates();
+      }
+    }
+
+    function clearAll() {
+      commands = []; loopCount = 0; loopEndCount = 0;
+      isVerified = false; isRun = false; isSent = false;
+      document.getElementById("el").disabled = true;
+      document.getElementById("2l").disabled = false;
+      document.getElementById("3l").disabled = false;
+      displayCommands(commands, "cmds");
+      displayCommands([], "result");
+      updateButtonStates();
+      sendStatus(14);
+    }
+
+    function displayCommands(cmds, elementId, cls) {
+      const container = document.getElementById(elementId);
+      container.innerHTML = "";
+      cmds.forEach(cmd => {
+        const box = document.createElement("div");
+        box.className = "command-box";
+        if (cls) box.classList.add(cls);
+        else if (cmd.match(/^\d+回ループ$/)) box.classList.add("loop");
+        else if (cmd === "ループ終了") box.classList.add("end");
+        else if (cmd.startsWith("if")) box.classList.add("if");
+        box.innerText = cmd;
+        container.appendChild(box);
+      });
+    }
+
+    // ループを普通の命令の列に展開する（入れ子にも対応）
+    function expandCommands(cmds) {
+      let result = [];
+      let i = 0;
+      while (i < cmds.length) {
+        const match = cmds[i].match(/^(\d+)回ループ$/);
+        if (match) {
+          let times = parseInt(match[1]);
+          let loopBody = [];
+          i++;
+          let nest = 1;
+          while (i < cmds.length && nest > 0) {
+            if (cmds[i].match(/^(\d+)回ループ$/)) nest++;
+            else if (cmds[i] === "ループ終了") nest--;
+            if (nest > 0) loopBody.push(cmds[i]);
+            i++;
+          }
+          for (let t = 0; t < times; t++) result = result.concat(expandCommands(loopBody));
+        } else if (cmds[i] !== "ループ終了") {
+          result.push(cmds[i]); i++;
+        } else {
+          i++;
+        }
+      }
+      return result;
+    }
+
+    function verify() {
+      if (loopCount !== loopEndCount) {
+        displayCommands(["実行できません（ループの数が合っていません）"], "result", "msg");
+        isVerified = false;
+      } else if (commands.length === 0) {
+        displayCommands(["入力してね"], "result", "msg");
+        isVerified = false;
+      } else {
+        displayCommands(["実行できます"], "result", "msg");
+        isVerified = true;
+      }
+      updateButtonStates();
+    }
+
+    function run() {
+      if (isVerified) {
+        displayCommands(expandCommands(commands), "result");
+        isRun = true;
+        updateButtonStates();
+      }
+    }
+
+    function btn_do_on() {
+      if (isRun) {
+        sendStatus(14); // 前に送った命令を消してから送り直す
+        expandCommands(commands).forEach(cmd => {
+          let status;
+          switch (cmd) {
+            case "右": status = 1; break;
+            case "左": status = 2; break;
+            case "前": status = 3; break;
+            case "後": status = 4; break;
+            case "if ゴールなら停止": status = 17; break;
+            default: return;
+          }
+          sendStatus(status);
+        });
+        isSent = true;
+        updateButtonStates();
+      }
+    }
+
+    function execute() {
+      if (isSent) {
+        sendStatus(15);
+        isSent = false;
+        updateButtonStates();
+      }
+    }
+
+    function generate() { sendStatus(16); }
+
+    function updateButtonStates() {
+      document.getElementById("ok").disabled = !isVerified || running;
+      document.getElementById("del").disabled = !isRun || running;
+      document.getElementById("jik").disabled = !isSent || running;
+      document.getElementById("ck").disabled = isVerified || running;
+      document.getElementById("de").disabled = commands.length === 0 || running;
+      document.getElementById("oc").disabled = commands.length === 0 || running;
+      document.getElementById("sei").disabled = running;
+    }
+
+    function btn_msg_display(msg_txt, txt_color) {
+      const el = document.getElementById("btn_msg");
+      el.style.color = txt_color;
+      el.textContent = msg_txt;
+    }
+
+    const STATUS_NAME = {1:"右",2:"左",3:"前",4:"後",9:"緊急停止",14:"全て削除",15:"実行",16:"生成",17:"if ゴールなら停止"};
+
+    // 元の画面では ESP32 に JSON {"LED_STATUS": n} を POST していた。
+    // デモでは、その代わりに下の「ESP32 の再現」に渡す。
+    function sendStatus(send_status) {
+      esp32Receive(send_status);
+      btn_msg_display(`${STATUS_NAME[send_status] || send_status} 送信 OK（デモ）`, "#00aa00");
+    }
+
+    /* ===== ここから：ESP32 のプログラム（2025年版）の動きをブラウザで再現 ===== */
+    const N = 8;
+    let led = [];          // 受け取った命令
+    let numSt = -1, numGo = -1, numNow = -1;
+    let running = false, stopRequested = false;
+    const board = document.getElementById("board");
+    const cells = [];
+    for (let i = 0; i < N * N; i++) { const c = document.createElement("div"); c.className = "cell"; board.appendChild(c); cells.push(c); }
+
+    function log(s) { const el = document.getElementById("log"); el.textContent += s + "\n"; el.scrollTop = el.scrollHeight; }
+    function draw(blinkOff) {
+      cells.forEach((c, i) => {
+        c.className = "cell";
+        if (i === numSt) c.classList.add("start");
+        if (i === numGo) c.classList.add("goal");
+        if (i === numNow && i !== numSt && !blinkOff) c.classList.add("me");
+        if (i === numNow && i === numSt && !blinkOff && running) c.classList.add("me");
+      });
+    }
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    function esp32Receive(s) {
+      if ((s >= 1 && s <= 4) || s === 17) {
+        if (led.length >= 24) { log("これ以上は保存できません（最大24個）"); return; }
+        led.push(s);
+      } else if (s === 14) {
+        led = [];
+      } else if (s === 9) {
+        if (running) { stopRequested = true; log("緊急停止"); }
+      } else if (s === 16) {
+        if (running) return;
+        numSt = Math.floor(Math.random() * N * N);
+        do { numGo = Math.floor(Math.random() * N * N); } while (numGo === numSt);
+        numNow = numSt;
+        draw();
+        log(`開始位置: ${numSt}, ゴール位置: ${numGo}`);
+      } else if (s === 15) {
+        if (numSt < 0) { log("先に「生成」でスタートとゴールを置いてください"); esp32Receive(16); }
+        runProgram();
+      }
+    }
+
+    function highlight(index) {
+      const boxes = document.querySelectorAll("#result .command-box");
+      boxes.forEach((b, i) => b.classList.toggle("now", i === index));
+    }
+
+    async function blinkGoal() {
+      for (let i = 0; i < 6; i++) { draw(i % 2 === 0); await sleep(250); }
+      draw();
+      log("ゴール到達！");
+      btn_msg_display("🎉 ゴールに着きました！", "#d500f9");
+    }
+
+    async function runProgram() {
+      running = true; stopRequested = false; updateButtonStates();
+      numNow = numSt; draw();
+      log("実行します");
+      let reached = false;
+      for (let l = 0; l < led.length; l++) {
+        if (stopRequested) break;
+        if (numNow === numGo) { reached = true; break; }
+        highlight(l);
+        const cmd = led[l];
+        const before = numNow;
+        if (cmd === 1) { if (numNow % N === N - 1) log("右：壁にぶつかるのでそのまま"); else numNow += 1; }
+        else if (cmd === 2) { if (numNow % N === 0) log("左：壁にぶつかるのでそのまま"); else numNow -= 1; }
+        else if (cmd === 3) { if (numNow < N) log("前：壁にぶつかるのでそのまま"); else numNow -= N; }
+        else if (cmd === 4) { if (numNow >= N * (N - 1)) log("後：壁にぶつかるのでそのまま"); else numNow += N; }
+        else if (cmd === 17) {
+          if (numNow === numGo) { log("if ゴールなら停止 → ゴールなので停止"); reached = true; break; }
+          log("if ゴールなら停止 → ゴールではないので続行");
+          await sleep(300); continue;
+        }
+        if (before !== numNow) log(`${STATUS_NAME[cmd]}：${before} → ${numNow}`);
+        draw();
+        await sleep(600);
+      }
+      highlight(-1);
+      if (!stopRequested && (reached || numNow === numGo)) await blinkGoal();
+      else if (!stopRequested) { log("命令が終わりました（ゴールには着いていません）"); btn_msg_display("ゴールに着きませんでした。命令を直してみよう", "#ff6600"); }
+      running = false;
+      isVerified = isRun = isSent = false;
+      updateButtonStates();
+    }
+
+    // 初期状態
+    document.getElementById("el").disabled = true;
+    updateButtonStates();
+    esp32Receive(16);
+  </script>
+</body>
+</html>

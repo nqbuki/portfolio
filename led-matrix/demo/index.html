@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16×16 LED ドット絵エディタ デモ</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { --bg:#f0f2f5; --panel:#fff; --text:#222; --muted:#666; --board:#101010; --off:#262626; --accent:#5a5a96; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#15181c; --panel:#1f242a; --text:#eee; --muted:#aaa; } }
+    :root[data-theme="dark"] { --bg:#15181c; --panel:#1f242a; --text:#eee; --muted:#aaa; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--text); font-family:'Segoe UI','Hiragino Sans','Meiryo',sans-serif; }
+    header, .layout { max-width:1000px; margin:0 auto; }
+    header h1 { font-size:22px; margin:0 0 6px; }
+    header p { margin:4px 0; color:var(--muted); font-size:14px; line-height:1.6; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-top:12px; }
+    @media (max-width:760px){ .layout { grid-template-columns:1fr; } }
+    .panel { background:var(--panel); border-radius:10px; padding:14px; box-shadow:0 2px 6px rgba(0,0,0,.08); }
+    h2 { font-size:16px; margin:0 0 10px; }
+    .grid { display:grid; grid-template-columns:repeat(16,1fr); gap:2px; background:#555; padding:2px; border-radius:6px; aspect-ratio:1; touch-action:none; user-select:none; }
+    .grid div { background:#000; }
+    .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+    .swatch { width:30px; height:30px; border-radius:6px; border:2px solid transparent; cursor:pointer; box-shadow:0 0 0 1px #888 inset; }
+    .swatch.on { border-color:#ff9800; }
+    button, label.btn { padding:8px 12px; font-size:14px; font-weight:bold; border:none; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; }
+    button:disabled { background:#aaa; cursor:not-allowed; }
+    input[type=text] { flex:1; min-width:120px; padding:8px; font-size:15px; border-radius:6px; border:1px solid #999; }
+    .led { display:grid; grid-template-columns:repeat(16,1fr); gap:4px; background:var(--board); padding:10px; border-radius:10px; aspect-ratio:1; }
+    .led div { border-radius:50%; background:var(--off); }
+    .hint { font-size:13px; color:var(--muted); line-height:1.6; margin:8px 0 0; }
+    .row { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+    #status { font-size:13px; color:var(--muted); min-height:18px; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>16×16 LED ドット絵エディタ（ブラウザ版デモ）</h1>
+    <p>Raspberry Pi で動かしている「ドット絵エディタ」（<code>src/led_editor.py</code>）と同じ操作を、ブラウザで試せるようにしたデモです。左のマス目に描くと、右の LED パネルにそのまま映ります。</p>
+    <p><b>操作：</b>左クリック（またはタッチ）でなぞって描く ／ 右クリックで消す ／ 色を選ぶ ／ 画像を読み込む ／ 文字を入れて「表示」で1文字ずつ LED に出して読み上げ</p>
+  </header>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>エディタ</h2>
+      <div class="grid" id="grid"></div>
+      <div class="tools" id="palette"></div>
+      <div class="row">
+        <label class="btn">画像を読み込む<input type="file" id="file" accept="image/*" hidden></label>
+        <button id="clear">全部消す</button>
+      </div>
+      <div class="row">
+        <input type="text" id="text" placeholder="表示・読み上げる文字（例：こんにちは）" value="こんにちは">
+        <button id="show">表示</button>
+      </div>
+      <div id="status"></div>
+      <p class="hint">文字は、いったん 128×128 の大きさで描いてから 16×16 に縮小して表示します（元のプログラムと同じ考え方。縮小の計算はブラウザの機能を使っています）。元のプログラムと同じく、白い背景に黒い文字で出ます。</p>
+    </div>
+
+    <div class="panel">
+      <h2>LED パネル（16×16 = 256個）</h2>
+      <div class="led" id="led"></div>
+      <p class="hint">本物は WS2812B という LED を1本の線でジグザグにつないでいます。プログラムでは、画面の座標（x, y）を LED の番号に変換して送っています（偶数行は右から左、奇数行は左から右）。</p>
+    </div>
+  </div>
+
+<script>
+const W = 16, H = 16, HR = 8;
+const COLORS = [[255,255,255],[255,0,0],[0,255,0],[0,0,255],[255,255,0],[255,0,255],[0,255,255],[0,0,0]];
+let canvas = Array.from({length:H}, () => Array.from({length:W}, () => [0,0,0]));
+let selected = COLORS[0];
+let mouseMode = null;
+let playing = null;
+
+const grid = document.getElementById('grid'), led = document.getElementById('led');
+const cells = [], leds = [];
+for (let i = 0; i < W * H; i++) {
+  const c = document.createElement('div'); c.dataset.i = i; grid.appendChild(c); cells.push(c);
+  const l = document.createElement('div'); led.appendChild(l); leds.push(l);
+}
+const rgb = ([r,g,b]) => `rgb(${r},${g},${b})`;
+
+// 元のプログラムの send_to_led() と同じ：座標をジグザグ配線の LED 番号に変換して光らせる
+function sendToLed() {
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const [r,g,b] = canvas[y][x];
+    cells[y * W + x].style.background = rgb(canvas[y][x]);
+    const ledX = (y % 2 === 0) ? (W - 1 - x) : x;  // ジグザグ配線
+    const index = y * W + ledX;                     // LED の番号
+    // 画面に並べるときは元の座標に戻す（番号→位置）
+    const py = Math.floor(index / W), lx = index % W, px = (py % 2 === 0) ? (W - 1 - lx) : lx;
+    const el = leds[py * W + px];
+    const lit = r + g + b > 0;
+    el.style.background = lit ? rgb([r,g,b]) : '';
+    el.style.boxShadow = lit ? `0 0 8px ${rgb([r,g,b])}` : '';
+  }
+}
+
+// パレット
+const pal = document.getElementById('palette');
+COLORS.forEach((c, i) => {
+  const s = document.createElement('div'); s.className = 'swatch' + (i === 0 ? ' on' : ''); s.style.background = rgb(c);
+  s.title = i === 7 ? '黒（消す）' : '色';
+  s.onclick = () => { selected = c; pal.querySelectorAll('.swatch').forEach(e => e.classList.remove('on')); s.classList.add('on'); };
+  pal.appendChild(s);
+});
+
+// 描く・消す
+function paint(e) {
+  const t = document.elementFromPoint(e.clientX, e.clientY);
+  if (!t || t.parentNode !== grid || mouseMode === null) return;
+  const i = +t.dataset.i, x = i % W, y = Math.floor(i / W);
+  canvas[y][x] = mouseMode === 'draw' ? selected.slice() : [0,0,0];
+  sendToLed();
+}
+grid.addEventListener('pointerdown', e => { stopPlaying(); mouseMode = e.button === 2 ? 'erase' : 'draw'; grid.setPointerCapture(e.pointerId); paint(e); });
+grid.addEventListener('pointermove', paint);
+grid.addEventListener('pointerup', () => mouseMode = null);
+grid.addEventListener('contextmenu', e => e.preventDefault());
+
+document.getElementById('clear').onclick = () => { stopPlaying(); canvas = canvas.map(r => r.map(() => [0,0,0])); sendToLed(); };
+
+// 画像を 16×16 に縮小して表示（元の load_image() と同じ考え方）
+document.getElementById('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    stopPlaying();
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0, W, H);
+    readCanvas(g); sendToLed(); URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+};
+function readCanvas(g) {
+  const d = g.getImageData(0, 0, W, H).data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = (y * W + x) * 4; canvas[y][x] = [d[k], d[k+1], d[k+2]]; }
+}
+
+// 文字を 128×128 で描いて 16×16 に縮小（元の draw_char_highres() と同じ考え方）
+function drawCharHighres(ch) {
+  const big = document.createElement('canvas'); big.width = W * HR; big.height = H * HR;
+  const b = big.getContext('2d');
+  b.fillStyle = '#fff'; b.fillRect(0, 0, big.width, big.height);
+  b.fillStyle = '#000'; b.font = `${H * HR * 0.9}px "Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo",sans-serif`;
+  b.textAlign = 'center'; b.textBaseline = 'middle';
+  b.fillText(ch, big.width / 2, big.height / 2 + H * HR * 0.04);
+  const small = document.createElement('canvas'); small.width = W; small.height = H;
+  const s = small.getContext('2d'); s.imageSmoothingEnabled = true; s.imageSmoothingQuality = 'high';
+  // 一度に縮めるより、半分ずつ縮めた方がつぶれにくい
+  let src = big, size = big.width;
+  while (size / 2 >= W * 2) {
+    const tmp = document.createElement('canvas'); tmp.width = tmp.height = size / 2;
+    const tg = tmp.getContext('2d'); tg.imageSmoothingQuality = 'high'; tg.drawImage(src, 0, 0, size / 2, size / 2);
+    src = tmp; size /= 2;
+  }
+  s.drawImage(src, 0, 0, W, H);
+  readCanvas(s);
+}
+
+function stopPlaying() { if (playing) { clearTimeout(playing); playing = null; } document.getElementById('status').textContent = ''; }
+
+document.getElementById('show').onclick = () => {
+  stopPlaying();
+  const text = document.getElementById('text').value.trim();
+  if (!text) return;
+  // 読み上げ（元のプログラムは espeak-ng。ブラウザ版はブラウザの読み上げ機能）
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 1.0; speechSynthesis.speak(u);
+  }
+  const chars = [...text]; let i = 0;
+  const step = () => {
+    if (i >= chars.length) { playing = null; document.getElementById('status').textContent = '表示が終わりました'; return; }
+    drawCharHighres(chars[i]); sendToLed();
+    document.getElementById('status').textContent = `表示中：「${chars[i]}」（${i + 1} / ${chars.length}）`;
+    i++; playing = setTimeout(step, 700);
+  };
+  step();
+};
+
+// 最初はハートを表示
+const heart = ["0000000000000000","0011100000111000","0111110001111100","1111111011111110","1111111111111110","1111111111111110","1111111111111110","0111111111111100","0011111111111000","0001111111110000","0000111111100000","0000011111000000","0000001110000000","0000000100000000","0000000000000000","0000000000000000"];
+heart.forEach((row, y) => [...row].forEach((v, x) => canvas[y][x] = v === '1' ? [255,0,0] : [0,0,0]));
+sendToLed();
+</script>
+</body>
+</html>

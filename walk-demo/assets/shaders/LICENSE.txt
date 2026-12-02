@@ -1,0 +1,15 @@
+glsl330/toon.fs, glsl100/toon.fs, glsl330/outline.vs, glsl330/outline.fs, glsl100/outline.vs, glsl100/outline.fs
+------------------------------------------------------------------------------------
+このデモのために書いたもの（アニメ調の塗りと輪郭線。VRM のキャラクター用）。toon.fs は lighting.vs と組み合わせて使う。
+
+glsl330/lighting.vs, glsl330/lighting.fs, glsl100/lighting.vs, glsl100/lighting.fs
+------------------------------------------------------------------------------------
+入手元     : raylib 6.0 公式サンプル examples/shaders/resources/shaders/
+             https://github.com/raysan5/raylib/tree/6.0/examples/shaders/resources/shaders
+作者       : Ramon Santamaria (@raysan5) ほか raylib コントリビューター
+ライセンス : zlib/libpng License（raylib と同じ）
+変更       : lighting.fs に「透明な部分（アルファ 0.5 未満）は描かない」1行を追加（VRM の目のハイライトなどが四角く見えるため）
+
+glsl330/warehouse.fs, glsl100/warehouse.fs
+  このデモのために書いたもの（写真の素材を貼る面・凹凸・日の光の影・霧。廃倉庫のステージ用）。lighting.vs と組み合わせて使う。
+  影の付け方は raylib 公式サンプル shaders_shadowmap（zlib/libpng License）を参考にした。

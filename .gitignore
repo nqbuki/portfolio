@@ -1,0 +1,13 @@
+# API キーなどの秘密情報は公開しない
+config.py
+.env
+*.key
+
+# ビルド成果物
+build/
+dist/
+*.exe
+__pycache__/
+
+# ESP32 の Wi-Fi 設定
+wifi_config.py

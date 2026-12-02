@@ -1,0 +1,15 @@
+画面表示のフォント（Google Fonts の配布ファイルを https://github.com/google/fonts から入手）
+
+MPLUS1p-Bold.ttf
+  M+ 1p Bold（Copyright 2016 The M+ Project Authors）
+  ライセンス：SIL Open Font License 1.1（全文：mplus1p_OFL.txt）
+
+RussoOne-Regular.ttf
+  Russo One（Copyright (c) 2011-2012, Jovanny Lemonad, Reserved Font Name "Russo"）
+  ライセンス：SIL Open Font License 1.1（全文：russoone_OFL.txt）
+
+どちらもフォントのファイルを変更せずにそのまま使っている（読み込むときに使う文字だけを取り出す）。
+
+BarlowCondensed-ExtraBoldItalic.ttf / BarlowCondensed-BoldItalic.ttf
+  Barlow Condensed（Copyright 2017 The Barlow Project Authors）。対戦の画面表示の斜体の文字に使う
+  ライセンス：SIL Open Font License 1.1（全文：barlowcondensed_OFL.txt）

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>プログラミング学習ドローン（フローチャート形式・UI改善）</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body {
+      background-color: #f0f4f8;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .command-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+      width: 100%;
+      max-width: 600px;
+    }
+    .command-box {
+      padding: 12px 24px;
+      margin: 10px 0;
+      border: 2px solid #333;
+      border-radius: 8px;
+      background-color: #e6f3ff;
+      font-size: 18px;
+      font-weight: bold;
+      position: relative;
+      width: fit-content;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .command-box:not(:last-child)::after {
+      content: "↓";
+      position: absolute;
+      bottom: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 24px;
+      color: #333;
+    }
+    .command-box.loop {
+      background-color: #ffd1dc;
+      border-color: #b3003b;
+    }
+    .command-box.end {
+      background-color: #d1ffd1;
+      border-color: #008000;
+    }
+    .command-box.if {
+      background-color: #ffeb99;
+      border-color: #cc9900;
+    }
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 600px;
+      margin: 20px 0;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    button:hover:not(:disabled) {
+      transform: scale(1.05);
+    }
+    button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    .move-btn {
+      background-color: #00bfff;
+      color: white;
+    }
+    .move-btn:hover:not(:disabled) {
+      background-color: #009acd;
+    }
+    .loop-btn {
+      background-color: #ff6b6b;
+      color: white;
+    }
+    .loop-btn:hover:not(:disabled) {
+      background-color: #e55a5a;
+    }
+    .end-btn {
+      background-color: #4caf50;
+      color: white;
+    }
+    .end-btn:hover:not(:disabled) {
+      background-color: #3d8b40;
+    }
+    .if-btn {
+      background-color: #ffb300;
+      color: white;
+    }
+    .if-btn:hover:not(:disabled) {
+      background-color: #e69a00;
+    }
+    .action-btn {
+      background-color: #6a1b9a;
+      color: white;
+    }
+    .action-btn:hover:not(:disabled) {
+      background-color: #4a148c;
+    }
+    #btn_msg {
+      font-size: 18px;
+      margin: 15px 0;
+      padding: 10px;
+      border-radius: 5px;
+      background-color: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    h3 {
+      color: #333;
+      font-size: 24px;
+      margin: 20px 0 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="btn_msg" style="visibility:hidden;">送信OK</div>
+  <div class="button-grid">
+    <button onclick="addCommand('前')" class="move-btn">前</button>
+    <button onclick="addCommand('右')" class="move-btn">右</button>
+    <button onclick="addCommand('左')" class="move-btn">左</button>
+    <button onclick="addCommand('後')" class="move-btn">後</button>
+    <button onclick="addCommand('2回ループ')" id="2l" class="loop-btn">2回ループ</button>
+    <button onclick="addCommand('3回ループ')" id="3l" class="loop-btn">3回ループ</button>
+    <button onclick="addCommand('ループ終了')" id="el" class="end-btn">ループ終了</button>
+    <button onclick="addCommand('if ゴールなら停止')" id="if_goal" class="if-btn">if ゴールなら停止</button>
+    <button onclick="deleteLastCommand()" id="de" class="action-btn">削除</button>
+    <button onclick="verify()" id="ck" class="action-btn">検証</button>
+    <button onclick="run()" id="ok" class="action-btn" disabled>展開</button>
+    <button onclick="btn_do_on()" id="del" class="action-btn" disabled>送信</button>
+    <button onclick="execute()" id="jik" class="action-btn" disabled>実行</button>
+    <button onclick="clearAll()" id="oc" class="action-btn">すべて削除</button>
+    <button onclick="sendStatus(9)" id="te" class="action-btn">緊急停止</button>
+    <button onclick="generate()" id="sei" class="action-btn">生成</button>
+  </div>
+
+  <h3>入力コマンド</h3>
+  <div id="cmds" class="command-container"></div>
+
+  <h3>展開結果</h3>
+  <div id="result" class="command-container"></div>
+
+  <script>
+    let commands = [];
+    let loopCount = 0;
+    let loopEndCount = 0;
+    let isVerified = false;
+    let isRun = false;
+    let isSent = false;
+
+    function addCommand(cmd) {
+      commands.push(cmd);
+      if (cmd.match(/^\d+回ループ$/)) {
+        loopCount++;
+        document.getElementById("el").disabled = false;
+        document.getElementById("2l").disabled = true;
+        document.getElementById("3l").disabled = true;
+      } else if (cmd === "ループ終了") {
+        loopEndCount++;
+        if (loopCount === loopEndCount) {
+          document.getElementById("el").disabled = true;
+          document.getElementById("2l").disabled = false;
+          document.getElementById("3l").disabled = false;
+        }
+      }
+      displayCommands(commands, "cmds");
+      updateButtonStates();
+    }
+
+    function deleteLastCommand() {
+      if (commands.length > 0) {
+        const lastCmd = commands.pop();
+        if (lastCmd.match(/^\d+回ループ$/)) {
+          loopCount--;
+          document.getElementById("el").disabled = loopCount === loopEndCount;
+          document.getElementById("2l").disabled = loopCount > loopEndCount;
+          document.getElementById("3l").disabled = loopCount > loopEndCount;
+        } else if (lastCmd === "ループ終了") {
+          loopEndCount--;
+          document.getElementById("el").disabled = loopCount === loopEndCount;
+          document.getElementById("2l").disabled = loopCount > loopEndCount;
+          document.getElementById("3l").disabled = loopCount > loopEndCount;
+        }
+        displayCommands(commands, "cmds");
+        updateButtonStates();
+      }
+    }
+
+    function clearAll() {
+      commands = [];
+      loopCount = 0;
+      loopEndCount = 0;
+      isVerified = false;
+      isRun = false;
+      isSent = false;
+      displayCommands(commands, "cmds");
+      displayCommands([], "result");
+      updateButtonStates();
+      sendStatus(14);
+    }
+
+    function displayCommands(cmds, elementId) {
+      const container = document.getElementById(elementId);
+      container.innerHTML = "";
+      cmds.forEach(cmd => {
+        const box = document.createElement("div");
+        box.className = "command-box";
+        if (cmd.match(/^\d+回ループ$/)) {
+          box.classList.add("loop");
+        } else if (cmd === "ループ終了") {
+          box.classList.add("end");
+        } else if (cmd.startsWith("if")) {
+          box.classList.add("if");
+        }
+        box.innerText = cmd;
+        container.appendChild(box);
+      });
+    }
+
+    function expandCommands(cmds) {
+      let result = [];
+      let i = 0;
+
+      while (i < cmds.length) {
+        const match = cmds[i].match(/^(\d+)回ループ$/);
+        if (match) {
+          let times = parseInt(match[1]);
+          let loopBody = [];
+          i++;
+
+          let nest = 1;
+          while (i < cmds.length && nest > 0) {
+            if (cmds[i].match(/^(\d+)回ループ$/)) nest++;
+            else if (cmds[i] === "ループ終了") nest--;
+
+            if (nest > 0) loopBody.push(cmds[i]);
+            i++;
+          }
+
+          for (let t = 0; t < times; t++) {
+            result = result.concat(expandCommands(loopBody));
+          }
+        } else if (cmds[i] !== "ループ終了") {
+          result.push(cmds[i]);
+          i++;
+        } else {
+          i++;
+        }
+      }
+
+      return result;
+    }
+
+    function verify() {
+      if (loopCount !== loopEndCount) {
+        displayCommands(["実行できません"], "result");
+        isVerified = false;
+      } else if (commands.length === 0) {
+        displayCommands(["入力してね"], "result");
+        isVerified = false;
+      } else {
+        displayCommands(["実行できます"], "result");
+        isVerified = true;
+      }
+      updateButtonStates();
+    }
+
+    function run() {
+      if (isVerified) {
+        const final = expandCommands(commands);
+        displayCommands(final, "result");
+        console.log(final);
+        isRun = true;
+        updateButtonStates();
+      }
+    }
+
+    function btn_do_on() {
+      if (isRun) {
+        const final = expandCommands(commands);
+        final.forEach((cmd, index) => {
+          let status;
+          switch (cmd) {
+            case "右": status = 1; break;
+            case "左": status = 2; break;
+            case "前": status = 3; break;
+            case "後": status = 4; break;
+            case "if ゴールなら停止": status = 17; break;
+            default: return;
+          }
+          sendStatus(status);
+        });
+        isSent = true;
+        updateButtonStates();
+      }
+    }
+
+    function execute() {
+      if (isSent) {
+        sendStatus(15);
+        isSent = false;
+        isRun = false;
+        isVerified = false;
+        updateButtonStates();
+      }
+    }
+
+    function generate() {
+      sendStatus(16);
+      window.location.reload();
+    }
+
+    function updateButtonStates() {
+      document.getElementById("ok").disabled = !isVerified; // 実行
+      document.getElementById("del").disabled = !isRun; // 送信
+      document.getElementById("jik").disabled = !isSent; // 開始
+      document.getElementById("ck").disabled = isVerified; // 展開
+      document.getElementById("de").disabled = commands.length === 0;
+      document.getElementById("te").disabled = false;
+      document.getElementById("oc").disabled = commands.length === 0;
+      document.getElementById("sei").disabled = false;
+    }
+
+    var json_temp = { LED_STATUS: 0 };
+
+    function btn_msg_display(msg_txt, txt_color) {
+      var id_btn_msg = document.getElementById("btn_msg");
+      id_btn_msg.style.color = txt_color;
+      id_btn_msg.textContent = msg_txt;
+      id_btn_msg.style.visibility = "visible";
+    }
+
+    function get_time_stamp() {
+      var now_time = new Date();
+      var now_date = ('000' + now_time.getFullYear()).slice(-4) + '-' + ('0' + (now_time.getMonth() + 1)).slice(-2) + '-' + ('0' + now_time.getDate()).slice(-2);
+      var now_time_val = ('0' + now_time.getHours()).slice(-2) + ':' + ('0' + now_time.getMinutes()).slice(-2) + ':' + ('0' + now_time.getSeconds()).slice(-2);
+      return now_date + " " + now_time_val + " ";
+    }
+
+    function sendStatus(send_status) {
+      let str_status = "";
+      switch (send_status) {
+        case 1: str_status = "右"; break;
+        case 2: str_status = "左"; break;
+        case 3: str_status = "前"; break;
+        case 4: str_status = "後"; break;
+        case 9: str_status = "緊急停止"; break;
+        case 10: str_status = "2回ループ"; break;
+        case 11: str_status = "ループ終了"; break;
+        case 12: str_status = "3回ループ"; break;
+        case 14: str_status = "全て削除"; break;
+        case 15: str_status = "実行"; break;
+        case 16: str_status = "生成"; break;
+        case 17: str_status = "if ゴールなら停止"; break;
+      }
+
+      var send_json = json_temp;
+      send_json.LED_STATUS = send_status;
+      send_json = JSON.stringify(send_json);
+
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", "/post_test", true);
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.timeout = 5000;
+      xhr.onload = () => {
+        btn_msg_display(get_time_stamp() + str_status + " 送信 OK", "#00aa00");
+      };
+      xhr.onerror = () => {
+        btn_msg_display(get_time_stamp() + str_status + " 送信 NG", "#ff0000");
+      };
+      xhr.ontimeout = () => {
+        btn_msg_display(get_time_stamp() + str_status + " 送信 タイムアウト", "#ff0000");
+      };
+      xhr.send(send_json);
+    }
+
+    document.getElementById("el").disabled = true;
+    document.getElementById("ok").disabled = true;
+    document.getElementById("del").disabled = true;
+    document.getElementById("jik").disabled = true;
+    document.getElementById("de").disabled = true;
+    document.getElementById("2l").disabled = false;
+    document.getElementById("3l").disabled = false;
+  </script>
+</body>
+</html>

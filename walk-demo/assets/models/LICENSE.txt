@@ -1,0 +1,74 @@
+human.glb
+---------
+元ファイル : Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb
+入手元     : https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip
+配布ページ : https://opengameart.org/content/universal-animation-library
+作品名     : Universal Animation Library (Standard / 無料版)
+作者       : Quaternius (https://quaternius.com/ , https://www.patreon.com/quaternius)
+ライセンス : CC0 1.0 Universal (Public Domain Dedication)
+             https://creativecommons.org/publicdomain/zero/1.0/
+変更       : ファイル名を human.glb に変更したのみ（中身は無変更）
+
+dancer.glb
+---------
+元ファイル : D:\ダウンロード\Produce_default.glb（ユーザーが用意したファイル。アニメーション名 "Produce"）
+入手元     : 未確認（FBX2glTF v0.13.1 で変換されたもの）
+ライセンス : 未確認。配布・公開する前に入手元の利用条件を確認すること
+変更       : tools/fix_glb.py で、1頂点に効く骨を4本までに絞り、使われていないスキンを削除した
+
+dance_sway.glb
+---------
+元ファイル : D:\ダウンロード\Produce_0_default.glb（ユーザーが用意したファイル。アニメーション名 "Produce_0"、横揺れダンス）
+入手元     : 未確認（FBX2glTF v0.13.1 で変換されたもの）
+ライセンス : 未確認。配布・公開する前に入手元の利用条件を確認すること
+変更       : tools/fix_glb.py で、1頂点に効く骨を4本までに絞り、使われていないスキンを削除した
+使い方     : 踊り手（dancer.glb と同じ骨組み）の踊りとしてそのまま、操作キャラクター（human.glb）には
+             game/retarget.py で骨を移し替えて使う
+
+robot.glb（代替モデル。置いた場合のみ）
+---------
+入手元     : https://github.com/raysan5/raylib/raw/refs/heads/master/examples/models/resources/models/gltf/robot.glb
+作者       : Quaternius
+ライセンス : CC0 1.0 Universal
+
+characters/（選べるキャラクター）
+---------
+vroid_d.glb / vroid_e.glb / vroid_fumiriya.glb / vroid_shino.glb
+  元     : VRoid Studio のサンプルモデル（AvatarSample_D / AvatarSample_E / Sakurada Fumiriya / Sendagaya Shino）
+  入手元 : https://opengameart.org/content/vroid-studio-cc0-models
+  作者   : VRoid プロジェクト（pixiv）
+  ライセンス : CC0（配布ページの表示）。VRM の中の利用条件も「誰でも・商用可・改変可・再配布可・暴力表現可・クレジット不要」
+  変更   : 拡張子を .glb に変更。vroid_fumiriya.glb は tools/fix_glb.py --drop-colors で頂点の色を消した
+umc_*.glb（SUIT (M) / SWAT / PUNK / SOLDIER / SUIT (F) / ADVENTURER）
+  元     : Quaternius「Ultimate Modular Men / Women」の Individual Characters（glTF）
+           Suit, Swat, Punk（Men） / Soldier, Suit, Adventurer（Women）
+  入手元 : https://quaternius.com/packs/ultimatemodularmen.html , https://quaternius.com/packs/ultimatemodularwomen.html
+  作者   : Quaternius
+  ライセンス : CC0 1.0
+  変更   : tools/fix_glb.py --bind-from-ibm で骨の基本姿勢を直し GLB に変換。
+           SUIT (M) と SWAT は手に付いていた拳銃のメッシュ（Cube.204）を --drop-mesh で外した
+アニメーションは全員 human.glb（Quaternius Universal Animation Library）のものを骨組みを移し替えて使っている
+
+characters/（ユーザーが用意した VRM）
+---------
+vrm_kin.glb（KIN-CHAN）
+  元     : D:\ダウンロード\新しい金_ちゃん2021\新しい金♀ちゃん2021.vrm（タイトル「金髪新しいの」、作者「あ」）
+  利用条件 : VRM の中の設定で、誰でも使える・暴力表現可・性的表現可・商用可、ライセンス CC0
+  変更   : tools/fix_glb.py --compact（部品ごとの頂点の整理と、表情データの削除）
+vrm_yamaneko.glb（YAMANEKO）
+  元     : D:\ダウンロード\yamaneko_white\yamaneko_white\yamaneko_w.vrm（yamaneko_white、作者 やまろん / やまろん製作所）
+  利用条件 : 同梱の利用規約.txt では「cluster・VRChat・VRM 対応のゲームなど、個人で楽しむ範囲で」。
+           商業利用・VTuber 活動・再配布・R-18/R-18G の販売物への利用は不可。
+           ※ VRM の中の設定は「作者本人のみ・暴力表現不可・再配布不可」になっていて、規約の文書と食い違う。
+           最新の規約： https://yamaron.fanbox.cc/posts/2122460
+           → このデモでは個人で楽しむ範囲だけで使う。このプロジェクトを人に渡す・公開するときは、
+             vrm_yamaneko.glb を消し、config.CHARACTERS から YAMANEKO の行を消すこと
+  変更   : tools/fix_glb.py --compact、--prune-joints（骨 276 本 -> 182 本。256 本以上だと右足がねじれるため）
+
+■ mixamo/*.glb（飛び蹴り・MMA キック・内回し蹴り・大剣の斬り・剣と盾の斬り）
+  元：Adobe Mixamo（https://www.mixamo.com/）のアニメーション
+      Flying Kick / Mma Kick / Inside Crescent Kick / Great Sword Slash / Sword And Shield Slash
+  使う人が Mixamo からダウンロードした FBX を、FBX2glTF（godotengine/FBX2glTF）で GLB に変換し、
+  tools/fix_glb.py で中身の無いアニメーションを消したもの。
+  ライセンス：Mixamo の利用条件に従う（作品の中で使うのは無料。アニメーションのファイルだけを配ることはできない）。
+  このデモを配る前に、Mixamo の利用条件を確かめること。

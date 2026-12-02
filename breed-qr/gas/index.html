@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:sans-serif;max-width:500px;margin:auto;padding:10px}
+input,select,textarea,button{width:100%;margin:5px 0 15px;padding:8px;font-size:16px}
+button{background:#4CAF50;color:#fff;border:none;border-radius:5px}
+button:disabled{background:#999}
+h2,h3{text-align:center}
+li{cursor:pointer}
+.info{cursor:pointer;color:#555;text-align:center;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<h2 id="title">編集中ID: <?= selectedId || "未選択" ?></h2>
+
+<div id="lineage" class="info">血統情報なし</div>
+<div id="parent" class="info">親情報なし</div>
+
+<label>ID選択</label>
+<select id="idSelect" onchange="changeID()">
+  <option value="">-- 選択 --</option>
+  <? for(let id of ids){ ?>
+    <option value="<?=id?>" <?=id===selectedId?"selected":""?>><?=id?></option>
+  <? } ?>
+</select>
+
+<h3>過去データ</h3>
+<ul id="historyList"></ul>
+
+<h3>新規入力</h3>
+
+<label>体重(g)</label>
+<input id="weight" type="number">
+
+<label>マット・菌糸</label>
+<select id="kinshi" onchange="toggleKinshiOther()">
+  <option value="">-- 未選択 --</option>
+  <option>Rush</option>
+  <option>カンタケ</option>
+  <option>ヒラタケ</option>
+  <option>555T</option>
+  <option value="other">その他</option>
+</select>
+
+<div id="kinshiOtherBox" style="display:none">
+  <input id="kinshi_other" placeholder="マット・菌糸を記述">
+</div>
+
+<label>容器サイズ</label>
+<select id="size" onchange="toggleOther()">
+  <option value="">-- 未選択 --</option>
+  <option>味噌</option>
+  <option>収納BOX</option>
+  <option>メガフード</option>
+  <option>コバシャ大</option>
+  <option>800cc</option>
+  <option>1600cc</option>
+  <option value="other">その他</option>
+</select>
+
+<div id="otherBox" style="display:none">
+  <input id="size_other" placeholder="容器サイズを記述">
+</div>
+
+<label>メモ</label>
+<textarea id="memo"></textarea>
+
+<button id="sendBtn" onclick="send()">送信</button>
+
+<script>
+const lineageEl=document.getElementById("lineage");
+const parentEl=document.getElementById("parent");
+
+function toggleKinshiOther(){
+  kinshiOtherBox.style.display = kinshi.value==="other"?"block":"none";
+}
+function toggleOther(){
+  otherBox.style.display = size.value==="other"?"block":"none";
+}
+
+function send(){
+  if(!idSelect.value){alert("ID選んでください");return;}
+  sendBtn.disabled=true; sendBtn.textContent="送信中…";
+
+  const k = kinshi.value==="other"?kinshi_other.value:kinshi.value;
+  const s = size.value==="other"?size_other.value:size.value;
+
+  google.script.run.withSuccessHandler(()=>{
+    alert("登録完了");
+    weight.value=kinshi.value=kinshi_other.value=size.value=size_other.value=memo.value="";
+    toggleKinshiOther(); toggleOther();
+    sendBtn.disabled=false; sendBtn.textContent="送信";
+    changeID();
+  }).addData(idSelect.value,weight.value,k,s,memo.value);
+}
+
+function changeID(){
+  const id=idSelect.value;
+  title.textContent="編集中ID: "+(id||"未選択");
+  if(!id){
+    historyList.innerHTML="";
+    lineageEl.textContent="血統情報なし";
+    parentEl.textContent="親情報なし";
+    return;
+  }
+
+  google.script.run.withSuccessHandler(info=>{
+    lineageEl.textContent=info.lineage||"血統情報なし";
+    parentEl.textContent=info.parent||"親情報なし";
+  }).getInfo(id);
+
+  google.script.run.withSuccessHandler(h=>{
+    historyList.innerHTML="";
+    h.forEach(x=>{
+      const li=document.createElement("li");
+      li.textContent=`${x.date} ｜ ${x.weight}g ｜ ${x.kinshi} ｜ ${x.size} ｜ ${x.memo}`;
+      historyList.appendChild(li);
+    });
+  }).getHistoryById(id);
+}
+
+function makeEditable(el,type){
+  el.onclick=()=>{
+    if(!idSelect.value)return;
+    const v=el.textContent.includes("なし")?"":el.textContent;
+    el.innerHTML=`<input value="${v}" onblur="saveInfo(this,'${type}')">`;
+    el.firstChild.focus();
+  };
+}
+function saveInfo(i,type){
+  google.script.run.saveInfo(idSelect.value,type,i.value);
+  i.parentElement.textContent=i.value|| (type==="lineage"?"血統情報なし":"親情報なし");
+}
+makeEditable(lineageEl,"lineage");
+makeEditable(parentEl,"parent");
+</script>
+
+</body>
+</html>
